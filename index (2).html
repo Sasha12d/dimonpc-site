@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>DIMON PC</title>
+
+<style>
+body{
+margin:0;
+background:black;
+font-family:Arial;
+overflow:hidden;
+text-align:center;
+color:white;
+cursor:crosshair;
+}
+
+/* MATRIX */
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* MENU */
+nav{
+position:fixed;
+top:0;
+width:100%;
+background:#000;
+border-bottom:2px solid #ff3300;
+padding:15px;
+z-index:10;
+}
+
+nav a{
+margin:0 20px;
+color:#ff6600;
+text-decoration:none;
+font-weight:bold;
+}
+
+/* LOGO */
+.logo{
+margin-top:170px;
+font-size:90px;
+font-weight:bold;
+background:linear-gradient(#aaa,#444);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+text-shadow:
+0 0 10px #ff3300,
+0 0 20px red,
+0 0 40px #ff6600;
+animation:shake 2s infinite;
+}
+
+@keyframes shake{
+0%{transform:translateX(0);}
+50%{transform:translateX(2px);}
+100%{transform:translateX(0);}
+}
+
+.nick{
+font-size:30px;
+margin-top:10px;
+color:#ff4444;
+text-shadow:0 0 15px red;
+}
+
+/* BULLET */
+.bullet{
+position:absolute;
+width:22px;
+height:22px;
+background:radial-gradient(circle,#111 40%,#555 60%,transparent 70%);
+border-radius:50%;
+pointer-events:none;
+}
+
+/* FLASH */
+.flash{
+position:absolute;
+width:100px;
+height:100px;
+background:radial-gradient(circle,white,orange,transparent);
+border-radius:50%;
+pointer-events:none;
+animation:fade 0.3s forwards;
+}
+
+@keyframes fade{
+to{opacity:0;}
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<nav>
+<a href="#">ГОЛОВНА</a>
+<a href="https://t.me/SodaAuraFF" target="_blank">TELEGRAM</a>
+<a href="https://www.youtube.com/channel/UCLEivR0REG8lnrvdXh50ywA" target="_blank">YOUTUBE</a>
+</nav>
+
+<div class="logo">DIMON PC</div>
+<div class="nick">SodaAura</div>
+
+<script>
+
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01DIMONPC33";
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+const drops = [];
+
+for (let x = 0; x < columns; x++) drops[x] = 1;
+
+function draw(){
+ctx.fillStyle = "rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle = "#00ff00";
+ctx.font = fontSize + "px monospace";
+
+for (let i = 0; i < drops.length; i++){
+const text = letters[Math.floor(Math.random()*letters.length)];
+ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+
+if(drops[i]*fontSize > canvas.height && Math.random()>0.975)
+drops[i]=0;
+
+drops[i]++;
+}
+}
+
+setInterval(draw,33);
+
+window.addEventListener("resize",()=>{
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+});
+
+/* SHOOT SOUND */
+const shootSound = new Audio("https://assets.mixkit.co/active_storage/sfx/252/252-preview.mp3");
+
+/* SHOOT EFFECT */
+document.addEventListener("click",(e)=>{
+
+shootSound.currentTime = 0;
+shootSound.play();
+
+let flash = document.createElement("div");
+flash.className="flash";
+flash.style.left=(e.clientX-50)+"px";
+flash.style.top=(e.clientY-50)+"px";
+document.body.appendChild(flash);
+setTimeout(()=>flash.remove(),300);
+
+let hole = document.createElement("div");
+hole.className="bullet";
+hole.style.left=(e.clientX-11)+"px";
+hole.style.top=(e.clientY-11)+"px";
+document.body.appendChild(hole);
+
+/* REMOVE BULLET AFTER 10 SEC */
+setTimeout(()=>{
+hole.remove();
+},10000);
+
+});
+
+</script>
+
+</body>
+</html>
